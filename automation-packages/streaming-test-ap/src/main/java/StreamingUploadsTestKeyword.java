@@ -106,7 +106,11 @@ public class StreamingUploadsTestKeyword extends AbstractKeyword {
                 long durationMs = nextInt(random, productionTimeSecondsMin, productionTimeSecondsMax) * 1000L;
                 Long failAtByte = failingIndexes.contains(index) ? random.nextLong(0, fileSize / 2) : null;
 
-                Path file = Files.createTempFile("stream-" + index + "-", ".txt"); // FIXME: .bin
+                // The extension must match the mime type: the UI falls back to the extension to pick
+                // the viewer of a completed attachment whose mime type is generic (SED-5106), so a
+                // binary named .txt would open in the text viewer instead of asking for a download.
+                String suffix = mimeType.equals("text/plain") ? ".txt" : ".bin";
+                Path file = Files.createTempFile("stream-" + index + "-", suffix);
                 files.add(file);
 
                 StreamingUpload upload;
